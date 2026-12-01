@@ -275,6 +275,7 @@
     state = "opening";
     bell.classList.add("is-rung");
     window.Sound.chime();
+    welcomeMusic(0.9); // swells in as the doors begin to open
     skip.textContent = "Skip animation";
 
     if (!animate) {
@@ -310,6 +311,7 @@
 
   function skipIntro() {
     if (state === "done") return;
+    welcomeMusic(0.2);
     if (!animate) return finishIntro({ fromVeil: false });
     if (doorTl) doorTl.kill();
     gsap.to(veil, { opacity: 1, duration: 0.3, ease: "power2.out", onComplete: () => finishIntro({ fromVeil: true }) });
@@ -323,10 +325,19 @@
   /* ================= Music ================= */
   const musicBtn = $("#music");
   const musicLabel = $(".music__label", musicBtn);
-  musicBtn.addEventListener("click", () => {
-    const on = window.Sound.toggleMusic();
+  let userPaused = false; // a guest who paused the music keeps it paused
+
+  function welcomeMusic(delay) {
+    if (!userPaused) window.Sound.play(delay);
+  }
+
+  window.Sound.onChange((on) => {
     musicBtn.setAttribute("aria-pressed", String(on));
     musicLabel.textContent = on ? "Pause music" : "Play music";
+  });
+  musicBtn.addEventListener("click", () => {
+    if (window.Sound.isPlaying) { userPaused = true; window.Sound.pause(); }
+    else { userPaused = false; window.Sound.play(); }
   });
   // Collapse to an icon while reading so it doesn't cover the details.
   let compact = false;

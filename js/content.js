@@ -26,10 +26,14 @@ window.INVITATION = {
     "With hearts full of joy, we begin a new chapter in our home. Please join the Soni family as we celebrate this auspicious beginning. Your presence and blessings will make our Griha Pravesh truly special. We look forward to celebrating with you!",
   signOff: "Soni Family",
 
-  /* Background music.
-     Leave src empty to use the built-in instrumental (tanpura drone with a
-     santoor-style melody in Raag Bhupali, generated live in the browser).
-     To use a recording instead, put the file in /audio and set e.g.
-     src: "audio/shehnai.mp3" — make sure you have the rights to use it. */
-  music: { src: "" },
+  /* Background music. It swells in as the doors open (the doorbell or
+     "Open invitation" tap is what lets the browser play sound), and guests
+     can pause it any time with the music button.
+     Leave src empty to use the built-in instrumental (a soft pad, mellow
+     tanpura and bansuri-style flute in Raag Bhupali, generated live).
+     To use your own recording, see "Use your own music" in README.md:
+     put the MP3 in the audio/ folder and set src, e.g.
+     music: { src: "audio/welcome.mp3", volume: 0.7 }
+     volume goes from 0 (silent) to 1 (full). */
+  music: { src: "", volume: 0.7 },
 };
