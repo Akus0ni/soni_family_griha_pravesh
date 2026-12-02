@@ -39,6 +39,11 @@
   $("#map-link").href = C.mapUrl;
   $("#countdown-to").textContent = `${derived.day} ${derived.month} · ${clock(start)} IST`;
   $("#timer-done").textContent = C.countdownDoneMessage;
+  [].concat(C.closingMessage).forEach((text) => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    $("#closing-message").append(p);
+  });
 
   /* ================= Illustrations ================= */
   const NS = "http://www.w3.org/2000/svg";
@@ -173,9 +178,9 @@
     );
   }
 
-  // A tall banana leaf: stem from the floor, broad blade arching outward.
-  function banana(side) {
-    const P = [[58, 420], [58, 262], [42, 112], [10, 14]]; // midrib: cubic Bézier, base → tip
+  // One banana leaf: a midrib along a cubic Bézier P (crown → tip), a bare
+  // stalk up to T0, then a broad blade with veins and a few tears.
+  function bananaLeaf(P, wa, wb, { T0 = 0.16, fill = "url(#g-banana)", tears = [0.42, 0.58, 0.72, 0.85] } = {}) {
     const at = (t) => {
       const u = 1 - t;
       const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
@@ -185,46 +190,86 @@
       const len = Math.hypot(dp[0], dp[1]);
       return { x: p[0], y: p[1], nx: -dp[1] / len, ny: dp[0] / len };
     };
-    const T0 = 0.26; // where the blade begins
+    // Broad and paddle-shaped: widens fast, stays wide, ends in a rounded tip.
     const half = (t, w) => {
       const u = (t - T0) / (1 - T0);
-      return u <= 0 ? 0 : w * Math.pow(Math.sin(Math.PI * Math.min(u, 1)), 0.42) * (1 - 0.15 * u);
+      if (u <= 0) return 0;
+      const rise = Math.pow(Math.sin(Math.min(u / 0.22, 1) * Math.PI / 2), 0.7);
+      const tip = u > 0.78 ? Math.sqrt(Math.max(0, 1 - ((u - 0.78) / 0.22) ** 2)) : 1;
+      return w * rise * tip * (1 - 0.12 * u);
     };
-    const outer = [], inner = [];
-    for (let i = 0; i <= 60; i++) {
-      const t = T0 + ((1 - T0) * i) / 60;
+    const f = (n) => n.toFixed(1);
+    const sideA = [], sideB = [];
+    for (let i = 0; i <= 48; i++) {
+      const t = T0 + ((1 - T0) * i) / 48;
       const m = at(t);
-      const wo = half(t, 19), wi = half(t, 34);
-      outer.push(`${(m.x + m.nx * wo).toFixed(1)} ${(m.y + m.ny * wo).toFixed(1)}`);
-      inner.push(`${(m.x - m.nx * wi).toFixed(1)} ${(m.y - m.ny * wi).toFixed(1)}`);
+      sideA.push(`${f(m.x + m.nx * half(t, wa))} ${f(m.y + m.ny * half(t, wa))}`);
+      sideB.push(`${f(m.x - m.nx * half(t, wb))} ${f(m.y - m.ny * half(t, wb))}`);
     }
-    const blade = `M${outer.join("L")}L${inner.reverse().join("L")}Z`;
-    let veins = "";
-    for (let t = T0 + 0.03; t < 0.97; t += 0.028) {
-      const m = at(t), e1 = at(t + 0.035), e2 = at(t + 0.035);
-      const wo = half(t + 0.035, 19) * 0.94, wi = half(t + 0.035, 34) * 0.94;
-      veins += `M${m.x.toFixed(1)} ${m.y.toFixed(1)}L${(e1.x + e1.nx * wo).toFixed(1)} ${(e1.y + e1.ny * wo).toFixed(1)}`;
-      veins += `M${m.x.toFixed(1)} ${m.y.toFixed(1)}L${(e2.x - e2.nx * wi).toFixed(1)} ${(e2.y - e2.ny * wi).toFixed(1)}`;
+    const blade = `M${sideA.join("L")}L${sideB.reverse().join("L")}Z`;
+    let veins = "", cuts = "";
+    for (let t = T0 + 0.04; t < 0.96; t += 0.04) {
+      const m = at(t), e = at(t + 0.04);
+      const a = half(t + 0.04, wa) * 0.94, b = half(t + 0.04, wb) * 0.94;
+      veins += `M${f(m.x)} ${f(m.y)}L${f(e.x + e.nx * a)} ${f(e.y + e.ny * a)}M${f(m.x)} ${f(m.y)}L${f(e.x - e.nx * b)} ${f(e.y - e.ny * b)}`;
     }
-    // Banana leaves tear along their veins: a few splits on the broad side.
-    let splits = "";
-    for (const t of [0.44, 0.58, 0.7, 0.83]) {
-      const m = at(t), e = at(t + 0.035);
-      const w = half(t + 0.035, 34) * 1.05;
+    for (const t of tears) {
+      const m = at(t), e = at(t + 0.04), w = half(t + 0.04, wb);
       const ex = e.x - e.nx * w, ey = e.y - e.ny * w;
-      splits += `M${ex.toFixed(1)} ${ey.toFixed(1)}L${(ex + (m.x - ex) * 0.62).toFixed(1)} ${(ey + (m.y - ey) * 0.62).toFixed(1)}`;
+      cuts += `M${f(ex)} ${f(ey)}L${f(ex + (m.x - ex) * 0.6)} ${f(ey + (m.y - ey) * 0.6)}`;
     }
     const mid = `M${P[0].join(" ")}C${P[1].join(" ")} ${P[2].join(" ")} ${P[3].join(" ")}`;
-    const art =
-      `<path d="${blade}" fill="url(#g-banana)"/>` +
-      `<path d="${veins}" stroke="#C9D59A" stroke-opacity=".28" stroke-width=".55"/>` +
-      `<path d="${blade}" fill="none" stroke="#3F5A22" stroke-opacity=".5" stroke-width=".7"/>` +
-      `<path d="${splits}" stroke="#E8D9BF" stroke-width="1.6" stroke-linecap="round"/>` +
-      `<path d="${mid}" fill="none" stroke="#5B7A33" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="27 100"/>` + // the stem
+    return (
+      `<path d="${mid}" fill="none" stroke="#5E7A34" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${blade}" fill="${fill}"/>` +
+      `<path d="${veins}" stroke="#D6DFA6" stroke-opacity=".26" stroke-width=".5"/>` +
+      `<path d="${blade}" fill="none" stroke="#3F5A22" stroke-opacity=".45" stroke-width=".6"/>` +
+      `<path d="${cuts}" stroke="#34491C" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/>` +
+      `<path d="${mid}" fill="none" stroke="#D3DB9E" stroke-width="1.2" stroke-linecap="round"/>`
+    );
+  }
 
-      `<path d="${mid}" fill="none" stroke="#D3DB9E" stroke-width="1.6" stroke-linecap="round"/>`;
-    const inner2 = side === "r" ? `<g transform="matrix(-1 0 0 1 80 0)">${art}</g>` : art;
-    return svg("0 0 80 420", inner2, 'preserveAspectRatio="none"');
+  // A banana tree for the doorway, drawn for the left side (the door is to
+  // its right); the right-hand tree is its mirror image.
+  function bananaTree(side) {
+    const C = [92, 214]; // the crown, where the leaves fan out
+    // Each leaf sways gently about the crown, at its own pace, so the two
+    // trees never move in step. (SMIL rotates about the crown in the leaf's
+    // own coordinates, which keeps working inside the mirrored right tree.)
+    let n = side === "r" ? 3 : 0;
+    const sway = (amp) => {
+      if (reduceMotion) return "";
+      const dur = 4.6 + ((n * 1.7) % 2.6);
+      const begin = -((n++ * 1.3) % dur);
+      const v = (a) => `${a} ${C[0]} ${C[1]}`;
+      const ease = "0.45 0 0.55 1";
+      return `<animateTransform attributeName="transform" type="rotate" dur="${dur.toFixed(1)}s" begin="${begin.toFixed(1)}s"` +
+        ` repeatCount="indefinite" calcMode="spline" keyTimes="0;0.4;0.8;1" keySplines="${ease};${ease};${ease}"` +
+        ` values="${v(0)};${v(amp)};${v(-amp * 0.55)};${v(0)}"/>`;
+    };
+    const leaf = (p1, p2, tip, wa, wb, opts, amp = 2) =>
+      `<g>${bananaLeaf([C, p1, p2, tip], wa, wb, opts)}${sway(amp)}</g>`;
+
+    const trunk =
+      `<path d="M80 435C82 370 85 290 85 210H100C100 290 104 370 112 435Z" fill="url(#g-trunk)"/>` +
+      `<g fill="none" stroke="#3F5222" stroke-opacity=".45" stroke-width=".8">` +
+      `<path d="M87 432C88 370 89 300 89 226"/><path d="M95 433C95 372 94 300 94 224"/><path d="M103 434C102 390 99 330 98 280"/>` +
+      `<path d="M83 400Q96 393 110 400M84 350Q95 344 106 350M85 300Q94 295 103 300" stroke-opacity=".3"/></g>` +
+      `<path d="M80 435C82 410 86 394 91 380 94 402 97 420 101 435Z" fill="#9B7A46" fill-opacity=".85"/>` +
+      `<path d="M88 435C89 418 91 406 93 398" fill="none" stroke="#6E5230" stroke-width=".7"/>`;
+
+    const art =
+      trunk +
+      leaf([102, 172], [122, 116], [128, 78], 17, 24, {}, 1.2) +                                 // toward the door, behind the frame
+      leaf([100, 140], [112, 62], [106, 18], 22, 26, { tears: [0.45, 0.62] }, 1.6) +         // up, behind
+      leaf([94, 140], [84, 52], [56, 18], 27, 31, {}, 2.2) +                                      // tall, arching out
+      leaf([74, 190], [30, 196], [8, 268], 23, 27, { fill: "url(#g-banana-old)", tears: [0.5, 0.66, 0.8] }, 3) + // older, drooping
+      leaf([84, 150], [40, 92], [8, 96], 27, 31, { tears: [0.42, 0.58, 0.72] }, 2.6) +        // arching outward
+      // the sheaths that wrap the crown
+      `<path d="M84 224C85 210 89 199 93 192 97 200 101 212 101 224Z" fill="url(#g-trunk)"/>`;
+
+    const inner = side === "r" ? `<g transform="matrix(-1 0 0 1 140 0)">${art}</g>` : art;
+    return svg("0 0 140 435", inner, 'preserveAspectRatio="xMidYMax meet"');
   }
 
   const ornament = svg(
@@ -235,7 +280,7 @@
   );
 
   $("[data-door]").insertAdjacentHTML("afterbegin", door());
-  $$("[data-banana]").forEach((el) => { el.innerHTML = banana(el.dataset.banana); });
+  $$("[data-banana]").forEach((el) => { el.innerHTML = bananaTree(el.dataset.banana); });
   $$(".step-diya").forEach((el) => { el.innerHTML = diya(); });
   $$("[data-rangoli]").forEach((el) => { el.innerHTML = rangoli(el.dataset.rangoli === "mono"); });
   $$("[data-strand]").forEach((el) => { el.innerHTML = strand(+el.dataset.strand); });
@@ -380,36 +425,44 @@
     const rect = $("#doorway").getBoundingClientRect();
     const sRect = stage.getBoundingClientRect();
     const s = $("#snip").getBoundingClientRect();
+    // The camera moves in on "Welcome" (centred in the clear part of the
+    // opening, 41% across and 38% down), so the word grows in place.
     gsap.set(stage, {
-      transformOrigin: `${rect.left - sRect.left + rect.width / 2}px ${rect.top - sRect.top + rect.height * 0.55}px`,
+      transformOrigin: `${rect.left - sRect.left + rect.width * 0.41}px ${rect.top - sRect.top + rect.height * 0.38}px`,
     });
 
-    // A cut half drops from its knot under gravity and swings to rest.
-    const fall = (sign) => ({
-      keyframes: [
-        { rotate: 88 * sign, duration: 0.5, ease: "power2.in" },
-        { rotate: 70 * sign, duration: 0.42, ease: "sine.out" },
-        { rotate: 82 * sign, duration: 0.5, ease: "sine.inOut" },
-        { rotate: 77 * sign, duration: 0.6, ease: "sine.inOut" },
-      ],
-    });
+    // How far each side must travel to clear the screen, half-bow included.
+    const bw = $("#bow-l").getBoundingClientRect().width;
+    const away = ribbon.offsetWidth / 2 + bw / 2 + 24;
+    const ribbonL = "#ribbon-l", ribbonR = "#ribbon-r";
 
     doorTl = gsap.timeline({ onComplete: () => finishIntro({ fromVeil: true, cut: true }) });
     doorTl
       .to(cutBtn, { opacity: 0, y: 8, duration: 0.3, ease: "power2.out" }, 0)
-      // The scissors open a touch, then snap shut.
+      // The badge glows as the scissors open a touch, then snap shut.
+      .to("#snip-glow", { opacity: 1, scale: 1.25, duration: 0.28, ease: "power2.out" }, 0)
       .to("#blade-a", { rotation: 12, svgOrigin: "12 12", duration: 0.12, ease: "power2.out" }, 0)
       .to("#blade-b", { rotation: -12, svgOrigin: "12 12", duration: 0.12, ease: "power2.out" }, 0)
       .to("#blade-a", { rotation: -40, svgOrigin: "12 12", duration: 0.1, ease: "power3.in" }, 0.14)
       .to("#blade-b", { rotation: 40, svgOrigin: "12 12", duration: 0.1, ease: "power3.in" }, 0.14)
-      .addLabel("cut", 0.24)
-      .to("#snip", { scale: 1.3, opacity: 0, duration: 0.45, ease: "power2.out" }, "cut")
-      // The bow, no longer held, drops away.
-      .to("#bow", { y: window.innerHeight * 0.6, rotation: 24, opacity: 0, duration: 1.1, ease: "power2.in" }, "cut+=0.05")
-      .add(() => confetti(s.left + s.width / 2, s.top + s.height / 2, 110), "cut")
-      .to("#ribbon-l", fall(1), "cut")
-      .to("#ribbon-r", fall(-1), "cut+=0.04")
-      .addLabel("open", "cut+=0.7")
+      .addLabel("cut", 0.26)
+      .to("#snip", { scale: 1.15, opacity: 0, duration: 0.3, ease: "power2.out" }, "cut")
+      .to("#bow-knot", { scale: 0.6, opacity: 0, duration: 0.18, ease: "power2.out" }, "cut")
+      // Confetti rains down over the whole entrance, with a little burst at the cut.
+      .add(() => {
+        confetti(0, 0, 150, { rain: true });
+        confetti(s.left + s.width / 2, s.top + s.height / 2, 26, { power: 0.55 });
+      }, "cut")
+      // The bow splits: each side carries its half. A small gap opens first,
+      // then both sides are drawn away off the screen.
+      .to(ribbonL, { x: -10, duration: 0.16, ease: "power2.out" }, "cut+=0.04")
+      .to(ribbonR, { x: 10, duration: 0.16, ease: "power2.out" }, "cut+=0.04")
+      .to(ribbonL, { x: -away, duration: 0.78, ease: "power2.in" }, "cut+=0.2")
+      .to(ribbonR, { x: away, duration: 0.78, ease: "power2.in" }, "cut+=0.2")
+      // The loose half-bows flutter as they go.
+      .to("#bow-l", { keyframes: { rotation: [0, -14, 6, -4], scale: [1, 0.94, 0.9, 0.88] }, duration: 0.95, ease: "sine.inOut" }, "cut+=0.04")
+      .to("#bow-r", { keyframes: { rotation: [0, 14, -6, 4], scale: [1, 0.94, 0.9, 0.88] }, duration: 0.95, ease: "sine.inOut" }, "cut+=0.04")
+      .addLabel("open", "cut+=0.75") // once the ribbon has mostly cleared the door
       .to("#door", { rotateY: -84, duration: 2.2, ease: "power2.inOut" }, "open")
       .to(".door__shade", { opacity: 1, duration: 2, ease: "power1.inOut" }, "open")
       .to("#shade", { opacity: 0, duration: 1.8, ease: "power2.out" }, "open+=0.15")

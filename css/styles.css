@@ -204,7 +204,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--safe-top) + 18px) 16px 16px;
+  padding: calc(var(--safe-top) + 18px) 16px 28px;
   text-align: center;
 }
 .ganpati {
@@ -265,7 +265,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   top: 10.4762%;
   height: 85.2381%;
   overflow: hidden;
-  perspective: 700px;
+  perspective: 1000px;
   z-index: 1;
   cursor: pointer;
 }
@@ -304,8 +304,21 @@ body:not(.is-locked) .ambient { z-index: 0; }
   display: grid;
   place-items: center;
 }
-.interior__rangoli { position: relative; width: 78%; aspect-ratio: 1 / 0.36; }
-.interior__rangoli svg,
+/* Centred in the part of the opening the open door leaves clear */
+.interior__welcome {
+  position: absolute;
+  left: 0;
+  right: 18%;
+  top: 38%;
+  margin: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  font-family: var(--font-script);
+  font-size: calc(var(--dw) * 0.18);
+  line-height: 1;
+  color: var(--brown);
+  text-shadow: 0 0 18px rgba(255, 248, 225, 0.95), 0 0 4px rgba(255, 248, 225, 0.9);
+}
 .threshold-rangoli svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .garland { position: absolute; top: 0; width: 7%; }
 .garland--l { left: 22%; }
@@ -347,17 +360,59 @@ body:not(.is-locked) .ambient { z-index: 0; }
   background: linear-gradient(to left, rgba(25, 12, 4, 0.15), rgba(25, 12, 4, 0.8));
 }
 
-/* Banana leaves, standing on the floor either side of the door */
+/* Brass nameplate on the wall, just above the door frame */
+.nameplate {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--ph) + max(9px, calc(var(--dw) * 0.05)));
+  transform: translateX(-50%);
+  padding: 0.5em 1.5em 0.45em;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #ecd08f 0%, #c9a257 42%, #a97f3a 72%, #dcbc77 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(60, 35, 10, 0.25),
+    /* the plate's thin edge, then its soft shadow on the wall */
+    0 1.5px 0 rgba(110, 74, 40, 0.5),
+    0 6px 8px -4px rgba(59, 36, 24, 0.45),
+    0 12px 16px -10px rgba(59, 36, 24, 0.35);
+  font-family: var(--font-caps);
+  font-size: max(11px, calc(var(--dw) * 0.058));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #35200f;
+  text-shadow: 0 1px 0 rgba(255, 238, 196, 0.6);
+  white-space: nowrap;
+}
+/* two brass screws */
+.nameplate::before,
+.nameplate::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff1c9, #8a6526);
+}
+.nameplate::before { left: 0.6em; }
+.nameplate::after { right: 0.6em; }
+
+/* Banana trees either side of the door, standing in front of the frame.
+   The inner leaves overlap only the frame's outer moulding; the outer
+   leaves may run off the screen edge. */
 .banana {
   position: absolute;
   bottom: 0;
-  width: 22.5%;
+  width: calc(var(--dw) * 0.62);
   height: calc(var(--ph) * 1.1);
   z-index: 2;
   pointer-events: none;
 }
-.banana--l { left: 0; }
-.banana--r { right: 0; }
+.banana--l { left: calc(var(--dw) * -0.241); }
+.banana--r { right: calc(var(--dw) * -0.241); }
 .banana svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 .step-diya {
@@ -369,8 +424,10 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .step-diya--l { left: 9%; }
 .step-diya--r { right: 9%; }
 
-/* The ribbon runs across the whole entrance, with a bow at the centre */
+/* The ribbon runs across the whole entrance, with a bow at the centre.
+   Each side carries half of the bow; on the cut they slide apart. */
 .ribbon {
+  --bw: calc(var(--dw) * 0.82); /* bow width */
   position: absolute;
   z-index: 4;
   left: calc(50% - 50vw);
@@ -381,11 +438,17 @@ body:not(.is-locked) .ambient { z-index: 0; }
   cursor: pointer;
   touch-action: manipulation;
 }
-.ribbon__half {
+.ribbon__side {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 50%;
+}
+.ribbon__side--l { left: 0; }
+.ribbon__side--r { right: 0; }
+.ribbon__band {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     #e2c27e 0 1.5px,
     #b51d14 1.5px,
@@ -396,28 +459,26 @@ body:not(.is-locked) .ambient { z-index: 0; }
   );
   filter: drop-shadow(0 4px 3px rgba(40, 12, 4, 0.35));
 }
-/* Each half ends in a swallowtail at the cut, hidden under the bow */
-.ribbon__half--l {
-  left: 0;
-  transform-origin: 0% 50%;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
-}
-.ribbon__half--r {
-  right: 0;
-  transform-origin: 100% 50%;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
-}
-.bow {
+/* A swallowtail at each cut end, hidden under the bow until it splits */
+.ribbon__side--l .ribbon__band { clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.ribbon__side--r .ribbon__band { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%); }
+
+/* Half-bows: the full 160x120 drawing, positioned so its knot (80, 46)
+   sits on the ribbon's centre; they pivot around that knot. */
+.bow-half {
   position: absolute;
-  left: 50%;
   top: 50%;
-  width: calc(var(--dw) * 0.82);
-  aspect-ratio: 160 / 120;
-  /* the knot (80, 46 in the drawing) sits on the ribbon's centre line */
-  transform: translate(-50%, -38.3%);
+  width: var(--bw);
+  height: calc(var(--bw) * 0.75);
+  margin: calc(var(--bw) * -0.2875) 0 0 calc(var(--bw) * -0.5);
+  overflow: visible;
+  transform-origin: 50% 38.3%;
   filter: drop-shadow(0 6px 6px rgba(40, 12, 4, 0.35));
+  pointer-events: none;
 }
-.bow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ribbon__side--l .bow-half { left: 100%; }
+.ribbon__side--r .bow-half { left: 0; }
+.bow-knot { left: 50%; }
 
 /* Scissors at the centre of the ribbon */
 .snip {
@@ -437,6 +498,15 @@ body:not(.is-locked) .ambient { z-index: 0; }
   color: var(--brown);
 }
 .snip svg { width: 48%; height: 48%; transform: rotate(90deg); overflow: visible; }
+.snip__glow {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.95) 0%, rgba(240, 190, 90, 0.5) 38%, rgba(240, 190, 90, 0) 70%);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
 .snip::after {
   content: "";
   position: absolute;
@@ -790,17 +860,23 @@ address { font-style: normal; }
 }
 .closing .ornament { margin-top: 0; }
 .closing__message {
-  margin: 0;
   font-size: 1.3rem;
   line-height: 1.6;
   color: var(--brown);
   text-wrap: pretty;
 }
+.closing__message p { margin: 0; }
+.closing__message p + p { margin-top: 0.9em; }
+/* Same letters as the nameplate on the door, so the invitation opens
+   and closes with the family's name */
 .closing__sign {
-  margin: 22px 0 0;
-  font-family: var(--font-script);
-  font-size: 2.6rem;
-  line-height: 1.1;
+  margin: 30px 0 0;
+  font-family: var(--font-caps);
+  font-size: 1.15rem;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  text-transform: uppercase;
+  line-height: 1.3;
   color: var(--brown-2);
 }
 

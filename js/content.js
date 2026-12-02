@@ -11,6 +11,7 @@ window.INVITATION = {
   // Opening screen, above the front door
   introBlessing: "॥ शुभ गृहप्रवेश ॥",
   introTitle: "Housewarming Ceremony",
+  doorWelcome: "Welcome", // shown inside, as the door opens
 
   hosts: "Soni Family",
   hostsLine: "invites you to the",
@@ -26,8 +27,11 @@ window.INVITATION = {
 
   countdownDoneMessage: "The celebration has begun. Welcome to our new home!",
 
-  closingMessage:
-    "With hearts full of joy, we begin a new chapter in our home. Please join the Soni family as we celebrate this auspicious beginning. Your presence and blessings will make our Griha Pravesh truly special. We look forward to celebrating with you!",
+  // One string per paragraph
+  closingMessage: [
+    "With hearts full of joy, we begin a new chapter in our home. Please join the Soni family as we celebrate this auspicious beginning.",
+    "Your presence and blessings will make our Griha Pravesh truly special. We look forward to celebrating with you!",
+  ],
   signOff: "Soni Family",
 
   /* Background music. It swells in as the door opens (cutting the ribbon,

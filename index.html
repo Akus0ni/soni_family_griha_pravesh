@@ -45,6 +45,15 @@
         <stop offset="0" stop-color="#A51C12" />
         <stop offset="1" stop-color="#6E0F0A" />
       </linearGradient>
+      <linearGradient id="g-banana-old" x1="0" x2="1">
+        <stop offset="0" stop-color="#7C8A36" />
+        <stop offset="1" stop-color="#B2B45A" />
+      </linearGradient>
+      <linearGradient id="g-trunk" x1="0" x2="1">
+        <stop offset="0" stop-color="#55672E" />
+        <stop offset=".55" stop-color="#8A9C52" />
+        <stop offset="1" stop-color="#65763A" />
+      </linearGradient>
       <linearGradient id="g-banana" x1="0" x2="1">
         <stop offset="0" stop-color="#4E6B2C" />
         <stop offset=".55" stop-color="#6D8D3C" />
@@ -118,13 +127,16 @@
         <div class="banana banana--l" data-banana="l" aria-hidden="true"></div>
         <div class="banana banana--r" data-banana="r" aria-hidden="true"></div>
 
+        <div class="nameplate"><span data-content="hosts">Soni Family</span><span class="shine" aria-hidden="true"></span></div>
+
         <div class="portal" id="portal">
           <div class="doorway" id="doorway">
             <div class="interior" aria-hidden="true">
               <div class="interior__arch"></div>
-              <div class="interior__floor"><div class="interior__rangoli" data-rangoli="color"></div></div>
-              <div class="garland garland--l" data-strand="9"></div>
-              <div class="garland garland--r" data-strand="9"></div>
+              <p class="interior__welcome" data-content="doorWelcome">Welcome</p>
+              <div class="interior__floor"></div>
+              <div class="garland garland--l" data-strand="6"></div>
+              <div class="garland garland--r" data-strand="6"></div>
               <div class="diya diya--l"></div>
               <div class="diya diya--r"></div>
             </div>
@@ -174,12 +186,13 @@
         <div class="step-diya step-diya--l" aria-hidden="true"></div>
         <div class="step-diya step-diya--r" aria-hidden="true"></div>
 
-        <!-- A red satin ribbon across the whole entrance, with a bow at the centre -->
+        <!-- A red satin ribbon across the whole entrance, with a bow at the centre.
+             Each side carries its half of the bow, so when the ribbon is cut the
+             bow splits and both halves slide away. -->
         <div class="ribbon" id="ribbon" aria-hidden="true">
-          <div class="ribbon__half ribbon__half--l" id="ribbon-l"></div>
-          <div class="ribbon__half ribbon__half--r" id="ribbon-r"></div>
-          <div class="bow" id="bow">
-            <svg viewBox="0 0 160 120">
+          <div class="ribbon__side ribbon__side--l" id="ribbon-l">
+            <div class="ribbon__band"></div>
+            <svg class="bow-half" id="bow-l" viewBox="0 0 160 120">
               <g id="bow-half">
                 <path d="M72 50 46 110 56 105 60 117 84 54Z" fill="url(#g-satin)" />
                 <path d="M72 50 46 110 50.5 107.8 76 52Z" fill="#FF8A6A" fill-opacity=".35" />
@@ -187,11 +200,19 @@
                 <path d="M80 46C66 37 45 31 31 35 39 45 60 50 80 46Z" fill="url(#g-satin-d)" />
                 <path d="M23 21C36 14 60 24 74 39" fill="none" stroke="#FFB59A" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" />
               </g>
-              <use href="#bow-half" transform="matrix(-1 0 0 1 160 0)" />
-              <rect x="66" y="34" width="28" height="24" rx="8" fill="url(#g-satin-d)" />
             </svg>
           </div>
+          <div class="ribbon__side ribbon__side--r" id="ribbon-r">
+            <div class="ribbon__band"></div>
+            <svg class="bow-half" id="bow-r" viewBox="0 0 160 120">
+              <use href="#bow-half" transform="matrix(-1 0 0 1 160 0)" />
+            </svg>
+          </div>
+          <svg class="bow-half bow-knot" id="bow-knot" viewBox="0 0 160 120">
+            <rect x="66" y="34" width="28" height="24" rx="8" fill="url(#g-satin-d)" />
+          </svg>
           <span class="snip" id="snip">
+            <span class="snip__glow" id="snip-glow"></span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <g id="blade-a"><circle cx="6" cy="6" r="3" /><path d="M8.2 8.2 20 20" /></g>
               <g id="blade-b"><circle cx="6" cy="18" r="3" /><path d="M8.2 15.8 20 4" /></g>
@@ -293,7 +314,7 @@
 
     <section class="closing" aria-label="A note from the family">
       <div class="ornament" aria-hidden="true" data-scroll></div>
-      <p class="closing__message" data-content="closingMessage" data-scroll style="--i:1"></p>
+      <div class="closing__message" id="closing-message" data-scroll style="--i:1"></div>
       <p class="closing__sign" data-content="signOff" data-scroll style="--i:3">Soni Family</p>
     </section>
 
