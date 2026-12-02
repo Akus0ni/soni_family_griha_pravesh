@@ -1,12 +1,15 @@
 # Griha Pravesh · Soni Family
 
-A single-page digital invitation. Guests ring the doorbell, the carved doors open
-with a shower of marigold petals, and the invitation card appears inside the arch.
+A single-page digital invitation. Guests arrive at a wooden front door with a
+banana leaf on each side and Ganpati ji above, and cut the ribbon tied across it.
+The ribbon falls away, confetti bursts, the door swings open, and the invitation
+card appears inside.
 
 ## Edit the details
 
-Everything guests read is in **`js/content.js`**: hosts, title, start/end time,
-venue lines, map link, countdown message, closing message and music.
+Everything guests read is in **`js/content.js`**: the blessing and heading above
+the door, hosts, title, start/end time, venue lines, map link, countdown message,
+closing message and music.
 
 - Write the time once (`start`, `end`, with `+05:30`). The weekday, date card,
   time range and countdown are all derived from it.
@@ -34,16 +37,20 @@ or **Vercel**.
 
 ## Music
 
-By default the music is generated live in the browser: a soft string pad, a
+**In use now:** `audio/griha-pravesh.mp3`, the family's chosen track. It loops
+and fades in as the door opens.
+
+Without a music file, the music is generated live in the browser: a soft string pad, a
 mellow tanpura, a bansuri-style flute gliding through Raag Bhupali and the odd
 wind-chime sparkle, so there is no audio file to license. It swells in as the
-doors open (ringing the bell or tapping **Open invitation** is the tap browsers
-need before they allow sound), and guests can pause it with the music button.
+door opens (cutting the ribbon, or tapping **Skip to invitation**, is the tap
+browsers need before they allow sound), and guests can pause it with the music
+button. The scissors snip is generated live too.
 
 ## Use your own music
 
 You can replace the built-in music with any recording, such as a shehnai,
-santoor or flute track. It starts the same way, fading in as the doors open.
+santoor or flute track. It starts the same way, fading in as the door opens.
 
 ### 1. Choose a track
 
@@ -81,12 +88,12 @@ music: { src: "audio/welcome.mp3", volume: 0.7 },
 ```
 
 `volume` goes from `0` (silent) to `1` (full). Around `0.5`–`0.7` keeps it
-gentle under the doorbell chime.
+gentle under the scissors snip.
 
 ### 5. Test it
 
 Start the local server (see **Run it locally**), open
-http://localhost:5173, ring the bell, and listen as the doors open. Check
+http://localhost:5173, cut the ribbon, and listen as the door opens. Check
 that the music button pauses and resumes it.
 
 If the file name or path is wrong, the page doesn't go silent: it falls back
@@ -119,16 +126,18 @@ To go back to the built-in music, set `src: ""` again.
 | File | What it holds |
 |---|---|
 | `js/content.js` | **All event details (edit here)** |
-| `index.html` | Page structure, door frame and kalash artwork |
+| `index.html` | Page structure, Ganpati, door frame, ribbon and kalash artwork |
 | `css/styles.css` | Colours, type, layout, ambient motion, reduced-motion rules |
-| `js/main.js` | Rendering, illustrations (toran, doors, rangoli), opening sequence, countdown, footprints |
-| `js/audio.js` | Doorbell chime and background music |
+| `js/main.js` | Rendering, illustrations (door, banana leaves, rangoli), ribbon cutting, confetti, countdown, footprints |
+| `js/audio.js` | Scissors snip and background music |
 | `audio/` | Your own music file, if you add one (see **Use your own music**) |
 
 ## Accessibility notes
 
 - Guests who have asked their device for reduced motion get a still version:
-  no petals, door swing or camera move, and the invitation simply fades in.
-- The doorbell, skip and music controls are real buttons with visible focus,
-  each at least 44px tall.
+  no confetti, falling ribbon, door swing or camera move. The ribbon simply
+  disappears and the invitation appears.
+- **Cut the ribbon**, **Skip to invitation** and the music control are real
+  buttons with visible focus, each at least 44px tall. Tapping the scissors,
+  the ribbon or the door also cuts the ribbon.
 - The countdown stops at the start time and shows the celebration message.

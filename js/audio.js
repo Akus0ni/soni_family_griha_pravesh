@@ -1,7 +1,7 @@
-/* Sound: the doorbell chime and the background music.
+/* Sound: the ribbon snip and the background music.
    Everything is synthesised with the Web Audio API, so there are no audio
-   files to license. The chime and the music use separate output paths, so
-   pausing the music never silences the bell. */
+   files to license. The snip and the music use separate output paths, so
+   pausing the music never silences the snip. */
 window.Sound = (() => {
   let ctx = null;
 
@@ -29,37 +29,42 @@ window.Sound = (() => {
     return conv;
   }
 
-  /* ---------- Doorbell: a soft two-tone "ding… dong" ---------- */
-  function bellTone(c, out, f, t) {
-    // [frequency ratio, amplitude, decay seconds]: inharmonic partials give the bell colour
-    const partials = [[1, 1, 2.6], [2, 0.32, 1.5], [2.76, 0.2, 1.0], [5.4, 0.07, 0.5], [0.5, 0.14, 3]];
-    for (const [ratio, amp, decay] of partials) {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = "sine";
-      o.frequency.value = f * ratio;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(amp, t + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-      o.connect(g).connect(out);
-      o.start(t);
-      o.stop(t + decay + 0.05);
-    }
-  }
-
-  function chime() {
+  /* ---------- Scissors: a crisp metallic "snip" ---------- */
+  function snip() {
     const c = getCtx();
     if (!c) return;
+    const t = c.currentTime + 0.01;
     const out = c.createGain();
-    out.gain.value = 0.28;
-    const rv = makeReverb(c, 2.4, 3);
-    const wet = c.createGain();
-    wet.gain.value = 0.35;
+    out.gain.value = 0.5;
     out.connect(c.destination);
-    out.connect(rv).connect(wet).connect(c.destination);
-    const t = c.currentTime + 0.02;
-    bellTone(c, out, 659.25, t);        // E5
-    bellTone(c, out, 523.25, t + 0.6);  // C5
+    // The blades shearing: a short burst of bright noise
+    const len = Math.floor(c.sampleRate * 0.08);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 2600;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.6, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    src.connect(hp).connect(g).connect(out);
+    src.start(t);
+    // ...and the faint ring of steel as they close
+    for (const [f, amp] of [[3150, 0.05], [4720, 0.03]]) {
+      const o = c.createOscillator();
+      const og = c.createGain();
+      o.frequency.value = f;
+      og.gain.setValueAtTime(0, t + 0.02);
+      og.gain.linearRampToValueAtTime(amp, t + 0.025);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(og).connect(out);
+      o.start(t + 0.02);
+      o.stop(t + 0.25);
+    }
   }
 
   /* ---------- Background music: "Welcome home" ----------
@@ -349,7 +354,7 @@ window.Sound = (() => {
   const usingFile = () => !!musicConfig().src && !fileFailed;
 
   // Call from inside a tap. `delay` (seconds) lets the music swell in later,
-  // e.g. as the doors open after the doorbell.
+  // e.g. as the door opens after the ribbon is cut.
   function play(delay = 0) {
     if (playing) return true;
     getCtx(); // unlock Web Audio during the tap, in case a fallback is needed
@@ -379,7 +384,7 @@ window.Sound = (() => {
   });
 
   return {
-    chime,
+    snip,
     play,
     pause,
     toggleMusic() { if (playing) pause(); else play(); return playing; },

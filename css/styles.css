@@ -161,25 +161,29 @@ body:not(.is-locked) .ambient { z-index: 0; }
 }
 
 /* ============================================================
-   Opening scene
+   Opening scene: cut the ribbon at the front door
    ============================================================ */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 50;
   overflow: hidden;
+  /* a soft beige plaster wall, lit from above the door */
   background:
-    radial-gradient(70% 45% at 50% 40%, #fbf1df, transparent 70%),
-    linear-gradient(#efe2cb, #f3e8d5 60%);
+    radial-gradient(55% 38% at 50% 30%, rgba(255, 244, 222, 0.95), rgba(255, 244, 222, 0) 72%),
+    linear-gradient(#ecdfca, #e5d5b9 80%);
 }
 .intro[hidden] { display: none; }
 
 .stage {
-  --pw: min(62vw, 300px, calc((100svh - 300px) * 0.62));
+  /* --dw: width of the door frame; --ph: its height */
+  --dw: min(56vw, 250px, calc((100svh - 330px) * 0.5));
+  --ph: calc(var(--dw) * 1.75);
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: minmax(64px, 1fr) auto minmax(210px, 1.1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto minmax(160px, 0.8fr);
   justify-items: center;
   transform-origin: 50% 50%;
 }
@@ -187,55 +191,62 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .wall-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(45% 38% at 50% 48%, rgba(255, 205, 120, 0.55), rgba(255, 205, 120, 0) 70%);
+  background: radial-gradient(45% 38% at 50% 52%, rgba(255, 205, 120, 0.55), rgba(255, 205, 120, 0) 70%);
   opacity: 0;
   pointer-events: none;
 }
 
-.house {
-  grid-row: 2;
+/* Ganpati ji, the blessing and the heading */
+.blessing {
+  grid-row: 1;
+  align-self: end;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  position: relative;
+  padding: calc(var(--safe-top) + 18px) 16px 16px;
+  text-align: center;
+}
+.ganpati {
+  display: block;
+  width: clamp(62px, 17vw, 76px);
+  margin-bottom: 8px;
+  color: var(--gold-ink);
+}
+.blessing__hi {
+  margin: 0;
+  font-family: "Tiro Devanagari Hindi", var(--font-body);
+  font-size: clamp(1.1rem, 4.8vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--gold-ink);
+}
+.blessing__title {
+  margin: 2px 0 0;
+  font-family: var(--font-caps);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 6.4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--brown);
+  text-wrap: balance;
 }
 
-.nameplate {
+/* The doorway with a banana leaf on each side */
+.scene {
+  grid-row: 2;
   position: relative;
-  padding: 0.55em 1.6em 0.5em;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #ecd08f 0%, #c9a257 42%, #a97f3a 72%, #dcbc77 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(60, 35, 10, 0.25),
-    0 8px 16px -8px rgba(59, 36, 24, 0.55);
-  font-family: var(--font-caps);
-  font-size: clamp(0.82rem, 3.6vw, 1rem);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #35200f;
-  text-shadow: 0 1px 0 rgba(255, 238, 196, 0.6);
-  white-space: nowrap;
+  width: calc(var(--dw) * 1.6);
+  height: calc(var(--ph) * 1.12);
 }
-.nameplate::before,
-.nameplate::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff1c9, #8a6526);
-}
-.nameplate::before { left: 0.6em; }
-.nameplate::after { right: 0.6em; }
 
 .portal {
-  position: relative;
-  width: var(--pw);
-  aspect-ratio: 240 / 372;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--dw);
+  height: var(--ph);
+  transform: translateX(-50%);
+  z-index: 1;
 }
 .frame {
   position: absolute;
@@ -249,21 +260,20 @@ body:not(.is-locked) .ambient { z-index: 0; }
 
 .doorway {
   position: absolute;
-  left: 8.3333%;
-  width: 83.3333%;
-  top: 10.7527%;
-  height: 86.0215%;
-  border-radius: 50% 50% 0 0 / 21.875% 21.875% 0 0;
+  left: 10.8333%;
+  width: 78.3333%;
+  top: 10.4762%;
+  height: 85.2381%;
   overflow: hidden;
-  perspective: 620px;
+  perspective: 700px;
   z-index: 1;
+  cursor: pointer;
 }
 .doorway::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 18px rgba(20, 10, 4, 0.45);
+  box-shadow: inset 0 0 16px rgba(20, 10, 4, 0.45);
   pointer-events: none;
   z-index: 5;
 }
@@ -278,8 +288,8 @@ body:not(.is-locked) .ambient { z-index: 0; }
   position: absolute;
   left: 27%;
   width: 46%;
-  top: 22%;
-  height: 50%;
+  top: 20%;
+  height: 52%;
   border-radius: 50% 50% 0 0 / 30% 30% 0 0;
   background: radial-gradient(70% 60% at 50% 60%, #fffdf4, #ffe6ac 60%, #f6c776);
   box-shadow: 0 0 40px 10px rgba(255, 236, 190, 0.7);
@@ -289,7 +299,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   left: 0;
   right: 0;
   bottom: 0;
-  height: 30%;
+  height: 28%;
   background: linear-gradient(#e9bd7c, #d8a160);
   display: grid;
   place-items: center;
@@ -298,14 +308,16 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .interior__rangoli svg,
 .threshold-rangoli svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .garland { position: absolute; top: 0; width: 7%; }
-.garland--l { left: 25%; }
-.garland--r { right: 25%; }
+.garland--l { left: 22%; }
+.garland--r { right: 22%; }
 .garland svg { display: block; width: 100%; height: auto; }
-.diya { position: absolute; bottom: 13%; width: 11%; }
-.diya--l { left: 20%; }
-.diya--r { right: 20%; }
-.diya svg { display: block; width: 100%; height: auto; overflow: visible; }
-.diya .flame { transform-origin: 50% 90%; transform-box: fill-box; animation: flicker 1.8s ease-in-out infinite alternate; }
+.diya { position: absolute; bottom: 12%; width: 11%; }
+.diya--l { left: 18%; }
+.diya--r { right: 18%; }
+.diya svg,
+.step-diya svg { display: block; width: 100%; height: auto; overflow: visible; }
+.diya .flame,
+.step-diya .flame { transform-origin: 50% 90%; transform-box: fill-box; animation: flicker 1.8s ease-in-out infinite alternate; }
 @keyframes flicker {
   0% { transform: scale(1, 1); opacity: 0.95; }
   50% { transform: scale(0.92, 1.08); opacity: 1; }
@@ -319,148 +331,179 @@ body:not(.is-locked) .ambient { z-index: 0; }
   opacity: 0.72;
 }
 
-/* Door leaves */
-.doorway { cursor: pointer; }
-.leaf {
+/* The door: hinged on the right, opens inward */
+.door {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
+  inset: 0;
+  transform-origin: 100% 50%;
   backface-visibility: hidden;
 }
-.leaf--l { left: 0; transform-origin: 0% 50%; }
-.leaf--r { right: 0; transform-origin: 100% 50%; }
-.leaf > svg { display: block; width: 100%; height: 100%; }
-.leaf__shade {
+.door > svg { display: block; width: 100%; height: 100%; }
+.door__shade {
   position: absolute;
   inset: 0;
   opacity: 0;
   pointer-events: none;
+  background: linear-gradient(to left, rgba(25, 12, 4, 0.15), rgba(25, 12, 4, 0.8));
 }
-.leaf--l .leaf__shade { background: linear-gradient(to right, rgba(25, 12, 4, 0.1), rgba(25, 12, 4, 0.75)); }
-.leaf--r .leaf__shade { background: linear-gradient(to left, rgba(25, 12, 4, 0.1), rgba(25, 12, 4, 0.75)); }
 
-.toran {
+/* Banana leaves, standing on the floor either side of the door */
+.banana {
   position: absolute;
-  left: -7%;
-  width: 114%;
-  top: 3.5%;
-  z-index: 4;
+  bottom: 0;
+  width: 22.5%;
+  height: calc(var(--ph) * 1.1);
+  z-index: 2;
   pointer-events: none;
 }
-.toran svg { display: block; width: 100%; height: auto; overflow: visible; }
+.banana--l { left: 0; }
+.banana--r { right: 0; }
+.banana svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-/* Doorbell */
-.bell {
+.step-diya {
   position: absolute;
-  z-index: 6;
-  left: calc(100% + 10px);
-  top: 46%;
-  width: 48px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
+  bottom: -2px;
+  width: 9%;
+  z-index: 3;
+}
+.step-diya--l { left: 9%; }
+.step-diya--r { right: 9%; }
+
+/* The ribbon runs across the whole entrance, with a bow at the centre */
+.ribbon {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  top: 52%;
+  height: 24px;
+  margin-top: -12px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
   touch-action: manipulation;
 }
-.bell__plate {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  width: 38px;
-  height: 62px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #efd595, #c49b50 50%, #a07734);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 0 rgba(60, 35, 10, 0.3),
-    0 6px 12px -6px rgba(59, 36, 24, 0.6);
+.ribbon__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(
+    #e2c27e 0 1.5px,
+    #b51d14 1.5px,
+    #ee5a3e 26%,
+    #cf2a1d 52%,
+    #9c1610 calc(100% - 1.5px),
+    #e2c27e calc(100% - 1.5px)
+  );
+  filter: drop-shadow(0 4px 3px rgba(40, 12, 4, 0.35));
 }
-.bell__plate::after {
+/* Each half ends in a swallowtail at the cut, hidden under the bow */
+.ribbon__half--l {
+  left: 0;
+  transform-origin: 0% 50%;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+}
+.ribbon__half--r {
+  right: 0;
+  transform-origin: 100% 50%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
+}
+.bow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--dw) * 0.82);
+  aspect-ratio: 160 / 120;
+  /* the knot (80, 46 in the drawing) sits on the ribbon's centre line */
+  transform: translate(-50%, -38.3%);
+  filter: drop-shadow(0 6px 6px rgba(40, 12, 4, 0.35));
+}
+.bow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* Scissors at the centre of the ribbon */
+.snip {
+  --s: max(44px, calc(var(--dw) * 0.24));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbf5ea, #efe0bf 70%, #dcc396);
+  border: 2px solid #c99a45;
+  box-shadow: 0 0 0 3px rgba(251, 245, 234, 0.6), 0 8px 16px -6px rgba(40, 16, 6, 0.6);
+  color: var(--brown);
+}
+.snip svg { width: 48%; height: 48%; transform: rotate(90deg); overflow: visible; }
+.snip::after {
   content: "";
   position: absolute;
-  inset: -5px;
-  border-radius: 14px;
-  border: 1.5px solid var(--gold);
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-hi);
   opacity: 0;
   animation: halo 2.4s var(--ease-out) 1.2s infinite;
 }
-.bell.is-rung .bell__plate::after { animation: none; }
 @keyframes halo {
-  0% { opacity: 0.8; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.3); }
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
 }
-.bell__icon { width: 14px; height: 14px; fill: #5a3d16; transform-origin: 50% 15%; }
-.bell__push {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fffaf0, #ecdec4 60%, #c9b28c);
-  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 120ms var(--ease-out);
+@media (hover: hover) and (pointer: fine) {
+  .snip { transition: transform 160ms var(--ease-out); }
+  .ribbon:hover .snip { transform: scale(1.06); }
 }
-.bell:active .bell__push { transform: scale(0.86); }
-.bell__label {
-  font-family: var(--font-caps);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--brown);
-  padding-left: 0.2em;
-}
+/* Still version: the ribbon simply goes */
+.ribbon.is-cut { opacity: 0; transition: opacity 400ms ease; }
 
-/* Floor, light spill and prompt */
+/* Floor, light spill and the prompt */
 .floor {
   grid-row: 3;
+  grid-column: 1 / -1;
   justify-self: stretch;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(#dcc6a0, #e8d8bc 35%, #efe4d1);
+  background: linear-gradient(#d9c39e, #e6d6b9 35%, #ece1cd);
   box-shadow: inset 0 1px 0 rgba(110, 74, 51, 0.25);
-  padding-bottom: calc(var(--safe-bottom) + 16px);
 }
 .spill {
   position: absolute;
   top: 0;
   left: 50%;
-  width: calc(var(--pw) * 2.4);
+  width: calc(var(--dw) * 2.4);
   height: 85%;
   transform: translateX(-50%);
-  clip-path: polygon(32.6% 0, 67.4% 0, 100% 100%, 0 100%);
+  clip-path: polygon(33.7% 0, 66.3% 0, 100% 100%, 0 100%);
   background: linear-gradient(rgba(255, 216, 140, 0.85), rgba(255, 216, 140, 0) 85%);
   opacity: 0;
   pointer-events: none;
 }
 .threshold-rangoli {
   position: relative;
-  width: calc(var(--pw) * 0.92);
+  width: calc(var(--dw) * 0.78);
   aspect-ratio: 1 / 0.34;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 .intro__cta {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  align-self: end;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 14px;
+  gap: 4px;
+  padding: 12px 16px calc(var(--safe-bottom) + 14px);
 }
-.intro__hint {
-  margin: 0;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 1.15rem;
-  color: var(--brown);
+.btn--cut { white-space: nowrap; }
+.btn--cut svg {
+  fill: none;
+  stroke: var(--gold-hi);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .btn-ghost {
   min-height: 44px;
@@ -469,8 +512,8 @@ body:not(.is-locked) .ambient { z-index: 0; }
   border-radius: 999px;
   background: none;
   font-family: var(--font-caps);
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--brown-2);
   text-decoration: underline;
@@ -785,7 +828,7 @@ address { font-style: normal; }
 }
 .motion-ok [data-scroll].is-in { opacity: 1; transform: none; filter: none; }
 
-/* ---------- Petal shower ---------- */
+/* ---------- Confetti ---------- */
 .burst {
   position: fixed;
   inset: 0;
@@ -793,17 +836,20 @@ address { font-style: normal; }
   pointer-events: none;
   overflow: hidden;
 }
-.burst__petal {
+.confetti {
   position: absolute;
   top: 0;
   left: 0;
-  width: 13px;
-  margin: -9px 0 0 -6px;
+  will-change: transform;
 }
-.burst__petal svg { display: block; width: 100%; }
+.confetti--strip { width: 5px; height: 12px; margin: -6px 0 0 -2.5px; border-radius: 1px; }
+.confetti--square { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 1px; }
+.confetti--dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; }
+.confetti--petal { width: 12px; margin: -8px 0 0 -6px; }
+.confetti--petal svg { display: block; width: 100%; }
 
 /* ---------- Brass glint ---------- */
-.nameplate, .btn { position: relative; }
+.btn { position: relative; }
 .shine {
   position: absolute;
   inset: 0;
@@ -859,16 +905,25 @@ body.is-locked .steps { visibility: hidden; }
 .step--r svg { transform: scaleX(-1); }
 .step.is-on { opacity: 0.75; transform: rotate(90deg) scale(1); }
 
-/* ---------- Short screens (phones held sideways) ---------- */
-@media (max-height: 560px) {
-  .stage {
-    --pw: max(150px, calc((100svh - 150px) * 0.5));
-    grid-template-rows: 12px auto minmax(110px, 1fr);
-  }
-  .house { gap: 8px; }
-  .nameplate { font-size: 0.75rem; }
+/* ---------- Short screens ---------- */
+@media (max-height: 640px) {
   .threshold-rangoli { display: none; }
-  .intro__cta { margin-top: 0; padding-top: 10px; }
+}
+/* Phones held sideways: blessing left, door centre, prompt right */
+@media (max-height: 520px) and (orientation: landscape) {
+  .stage {
+    --dw: calc((100svh - 52px) / 1.96);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto 24px;
+    column-gap: 16px;
+  }
+  .blessing { grid-column: 1; grid-row: 1 / 3; align-self: center; padding: 16px; }
+  .ganpati { width: 52px; }
+  .btn--cut { padding: 0 16px; font-size: 0.78rem; letter-spacing: 0.08em; }
+  .blessing__title { font-size: 1.4rem; }
+  .scene { grid-column: 2; grid-row: 2; }
+  .ribbon { left: -12%; right: -12%; }
+  .intro__cta { grid-column: 3; grid-row: 1 / 3; align-self: center; padding: 16px 8px; }
 }
 
 /* ---------- Larger screens ---------- */
@@ -881,10 +936,11 @@ body.is-locked .steps { visibility: hidden; }
 /* ---------- Reduced motion: a still version ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ambient { display: none; }
-  .bell__plate::after,
+  .snip::after,
   .shine::before,
   .card__mandala svg,
   .diya .flame,
+  .step-diya .flame,
   .music[aria-pressed="true"] .music__icon i { animation: none; }
   .music[aria-pressed="true"] .music__icon i { transform: scaleY(0.75); }
   .music, .btn { transition: background-color 200ms ease; }

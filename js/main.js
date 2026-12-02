@@ -95,25 +95,6 @@
     `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="M0 0C6 6 6 17 0 25C-6 17-6 6 0 0Z" fill="#56703C"/>` +
     `<path d="M0 2V22" stroke="#8FA866" stroke-width=".7"/></g>`;
 
-  function toran() {
-    const W = 300;
-    const cordY = (x) => { const t = x / W; return 8 + 56 * t * (1 - t); };
-    let strands = "", leaves = "", flowers = "";
-    for (let i = 0; i < 15; i++) {
-      const x = 10 + i * 20;
-      const y = cordY(x);
-      const len = i === 1 || i === 13 ? 5 : i === 7 ? 3 : 0;
-      for (let k = 1; k <= len; k++) strands += marigold(x, y + 4 + k * 11, 5);
-      if (len) strands += `<path d="M${x} ${y}V${y + 4 + len * 11}" stroke="#7A4A2C" stroke-width=".8"/>`;
-      if (i % 2 === 0) leaves += mangoLeaf(x, y, i % 4 === 0 ? -6 : 6);
-      else flowers += marigold(x, y + 3);
-    }
-    return svg(
-      "0 0 300 86",
-      strands + `<path d="M0 8Q150 64 300 8" fill="none" stroke="#7A4A2C" stroke-width="1.4"/>` + leaves + flowers
-    );
-  }
-
   function strand(n) {
     let s = `<path d="M7 0V${n * 12 + 4}" stroke="#7A4A2C" stroke-width=".8"/>`;
     for (let k = 0; k < n; k++) s += marigold(7, 8 + k * 12, 5.4);
@@ -130,24 +111,120 @@
         `<path d="M3 22h34" stroke="#E2C27E" stroke-width="1.4"/>`
     );
 
-  function leaf(side) {
-    const studs = (y) => [16, 33, 50, 67, 84].map((x) => `<circle cx="${x}" cy="${y}" r="2.3"/>`).join("");
+  // Repeatable "randomness", so the wood grain is the same on every visit.
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // The front door: a grid of raised square panels, each with a brass pyramid
+  // stud, and a smart lock on the left (the door is hinged on the right).
+  function door() {
+    const W = 188, H = 358, COLS = 4, ROWS = 7, GX = 12, GY = 14;
+    const cw = (W - 2 * GX) / COLS, ch = (H - 2 * GY) / ROWS;
+    const LOCK_ROWS = [4, 5]; // left column, where the lock sits
+    const f = (n) => n.toFixed(1);
+
+    let grain = "";
+    for (let i = 0; i < 19; i++) {
+      const x = 4 + i * 10 + rnd() * 4;
+      let d = `M${f(x)} 0`;
+      for (let y = 45; y <= 360; y += 45) d += `Q${f(x + rnd() * 7 - 3.5)} ${y - 22} ${f(x + rnd() * 3 - 1.5)} ${y}`;
+      grain += `<path d="${d}"/>`;
+    }
+
+    const stud = (cx, cy, s = 3.6) =>
+      `<path d="M${f(cx - s)} ${f(cy - s)}H${f(cx + s)}L${f(cx)} ${f(cy)}Z" fill="#F3DC9C"/>` +
+      `<path d="M${f(cx - s)} ${f(cy - s)}L${f(cx)} ${f(cy)}L${f(cx - s)} ${f(cy + s)}Z" fill="#D4AE5E"/>` +
+      `<path d="M${f(cx + s)} ${f(cy - s)}V${f(cy + s)}L${f(cx)} ${f(cy)}Z" fill="#A07834"/>` +
+      `<path d="M${f(cx - s)} ${f(cy + s)}L${f(cx)} ${f(cy)}L${f(cx + s)} ${f(cy + s)}Z" fill="#7E5B22"/>`;
+
+    const panel = (x, y, w, h) =>
+      `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="#2C170B" fill-opacity=".55"/>` +
+      `<rect x="${f(x + 1.3)}" y="${f(y + 1.3)}" width="${f(w - 2.6)}" height="${f(h - 2.6)}" fill="url(#g-door)"/>` +
+      `<path d="M${f(x + 1.3)} ${f(y + h - 1.3)}V${f(y + 1.3)}H${f(x + w - 1.3)}" fill="none" stroke="#B9875A" stroke-opacity=".55" stroke-width="1"/>` +
+      `<path d="M${f(x + w - 1.3)} ${f(y + 1.3)}V${f(y + h - 1.3)}H${f(x + 1.3)}" fill="none" stroke="#1E0F06" stroke-opacity=".55" stroke-width="1"/>` +
+      `<rect x="${f(x + 6)}" y="${f(y + 6)}" width="${f(w - 12)}" height="${f(h - 12)}" fill="none" stroke="#2C170B" stroke-opacity=".3" stroke-width=".8"/>` +
+      stud(x + w / 2, y + h / 2);
+
+    let panels = "";
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (c === 0 && LOCK_ROWS.includes(r)) continue;
+        panels += panel(GX + c * cw + 2.5, GY + r * ch + 2.5, cw - 5, ch - 5);
+      }
+    }
+
+    // Smart lock: a dark plate with a keypad glass and a lever handle.
+    const lx = GX + 9, ly = GY + LOCK_ROWS[0] * ch + 10;
+    const lock =
+      `<rect x="${f(lx)}" y="${f(ly)}" width="11" height="50" rx="2.6" fill="#1B1715"/>` +
+      `<rect x="${f(lx + 2)}" y="${f(ly + 5)}" width="7" height="15" rx="1.2" fill="#2F2B28"/>` +
+      `<path d="M${f(lx + 0.8)} ${f(ly + 2)}V${f(ly + 48)}" stroke="#5A524C" stroke-width=".7"/>` +
+      `<circle cx="${f(lx + 5.5)}" cy="${f(ly + 29)}" r="3" fill="#2F2B28" stroke="#5A524C" stroke-width=".6"/>` +
+      `<rect x="${f(lx + 4)}" y="${f(ly + 27.4)}" width="24" height="3.4" rx="1.7" fill="#1B1715"/>` +
+      `<path d="M${f(lx + 6)} ${f(ly + 27.9)}H${f(lx + 26)}" stroke="#6A625B" stroke-width=".6" stroke-linecap="round"/>`;
+
+    return svg(
+      `0 0 ${W} ${H}`,
+      `<rect width="${W}" height="${H}" fill="url(#g-door)"/>` +
+        `<g fill="none" stroke="#2C170B" stroke-opacity=".13" stroke-width=".7">${grain}</g>` +
+        panels + lock +
+        `<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" fill="none" stroke="#1E0F06" stroke-opacity=".5" stroke-width="3"/>`,
+      'preserveAspectRatio="none"'
+    );
+  }
+
+  // A tall banana leaf: stem from the floor, broad blade arching outward.
+  function banana(side) {
+    const P = [[58, 420], [58, 262], [42, 112], [10, 14]]; // midrib: cubic Bézier, base → tip
+    const at = (t) => {
+      const u = 1 - t;
+      const k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      const dk = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];
+      const p = [0, 0], dp = [0, 0];
+      P.forEach(([x, y], i) => { p[0] += k[i] * x; p[1] += k[i] * y; dp[0] += dk[i] * x; dp[1] += dk[i] * y; });
+      const len = Math.hypot(dp[0], dp[1]);
+      return { x: p[0], y: p[1], nx: -dp[1] / len, ny: dp[0] / len };
+    };
+    const T0 = 0.26; // where the blade begins
+    const half = (t, w) => {
+      const u = (t - T0) / (1 - T0);
+      return u <= 0 ? 0 : w * Math.pow(Math.sin(Math.PI * Math.min(u, 1)), 0.42) * (1 - 0.15 * u);
+    };
+    const outer = [], inner = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = T0 + ((1 - T0) * i) / 60;
+      const m = at(t);
+      const wo = half(t, 19), wi = half(t, 34);
+      outer.push(`${(m.x + m.nx * wo).toFixed(1)} ${(m.y + m.ny * wo).toFixed(1)}`);
+      inner.push(`${(m.x - m.nx * wi).toFixed(1)} ${(m.y - m.ny * wi).toFixed(1)}`);
+    }
+    const blade = `M${outer.join("L")}L${inner.reverse().join("L")}Z`;
+    let veins = "";
+    for (let t = T0 + 0.03; t < 0.97; t += 0.028) {
+      const m = at(t), e1 = at(t + 0.035), e2 = at(t + 0.035);
+      const wo = half(t + 0.035, 19) * 0.94, wi = half(t + 0.035, 34) * 0.94;
+      veins += `M${m.x.toFixed(1)} ${m.y.toFixed(1)}L${(e1.x + e1.nx * wo).toFixed(1)} ${(e1.y + e1.ny * wo).toFixed(1)}`;
+      veins += `M${m.x.toFixed(1)} ${m.y.toFixed(1)}L${(e2.x - e2.nx * wi).toFixed(1)} ${(e2.y - e2.ny * wi).toFixed(1)}`;
+    }
+    // Banana leaves tear along their veins: a few splits on the broad side.
+    let splits = "";
+    for (const t of [0.44, 0.58, 0.7, 0.83]) {
+      const m = at(t), e = at(t + 0.035);
+      const w = half(t + 0.035, 34) * 1.05;
+      const ex = e.x - e.nx * w, ey = e.y - e.ny * w;
+      splits += `M${ex.toFixed(1)} ${ey.toFixed(1)}L${(ex + (m.x - ex) * 0.62).toFixed(1)} ${(ey + (m.y - ey) * 0.62).toFixed(1)}`;
+    }
+    const mid = `M${P[0].join(" ")}C${P[1].join(" ")} ${P[2].join(" ")} ${P[3].join(" ")}`;
     const art =
-      `<rect width="100" height="320" fill="url(#g-wood)"/>` +
-      `<path d="M14 0V320M38 0V320M63 0V320M86 0V320" stroke="#3A1F10" stroke-opacity=".18" stroke-width=".6"/>` +
-      `<g fill="url(#g-panel)" stroke="#2F190D" stroke-opacity=".6" stroke-width=".8">` +
-      `<path d="M16 150V96Q16 78 50 74Q84 78 84 96V150Z"/><rect x="16" y="162" width="68" height="82" rx="2"/><rect x="16" y="256" width="68" height="50" rx="2"/></g>` +
-      `<g fill="none" stroke="#D8B56E" stroke-opacity=".75" stroke-width=".7">` +
-      `<path d="M21 145V98Q21 83 50 79Q79 83 79 98V145Z"/><rect x="21" y="167" width="58" height="72" rx="1.5"/><rect x="21" y="261" width="58" height="40" rx="1.5"/>` +
-      `<circle cx="50" cy="116" r="14"/><path d="M50 104c5 5 5 15 0 22-5-7-5-17 0-22Z"/>` +
-      `<path d="M50 126c-8-3-12-9-12-15 6 2 10 7 12 15ZM50 126c8-3 12-9 12-15-6 2-10 7-12 15Z"/>` +
-      `<path d="M50 176l20 27-20 27-20-27Z"/><path d="M50 189l10 14-10 14-10-14Z"/>` +
-      `<path d="M30 281h40M38 274h24M38 288h24"/></g>` +
-      `<g fill="url(#g-brass)">${studs(156)}${studs(250)}${studs(312)}<circle cx="50" cy="203" r="2.6"/><circle cx="50" cy="281" r="2.4"/></g>` +
-      `<rect x="96" width="4" height="320" fill="#2A160B" opacity=".45"/>` +
-      `<circle cx="88" cy="200" r="3" fill="url(#g-brass)"/><circle cx="88" cy="208" r="6" fill="none" stroke="#C99A45" stroke-width="1.8"/>`;
-    const inner = side === "r" ? `<g transform="matrix(-1 0 0 1 100 0)">${art}</g>` : art;
-    return svg("0 0 100 320", inner, 'preserveAspectRatio="none"');
+      `<path d="${blade}" fill="url(#g-banana)"/>` +
+      `<path d="${veins}" stroke="#C9D59A" stroke-opacity=".28" stroke-width=".55"/>` +
+      `<path d="${blade}" fill="none" stroke="#3F5A22" stroke-opacity=".5" stroke-width=".7"/>` +
+      `<path d="${splits}" stroke="#E8D9BF" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<path d="${mid}" fill="none" stroke="#5B7A33" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="27 100"/>` + // the stem
+
+      `<path d="${mid}" fill="none" stroke="#D3DB9E" stroke-width="1.6" stroke-linecap="round"/>`;
+    const inner2 = side === "r" ? `<g transform="matrix(-1 0 0 1 80 0)">${art}</g>` : art;
+    return svg("0 0 80 420", inner2, 'preserveAspectRatio="none"');
   }
 
   const ornament = svg(
@@ -157,8 +234,9 @@
       `<g fill="currentColor"><circle cx="74" cy="12" r="1.8"/><circle cx="126" cy="12" r="1.8"/><circle cx="66" cy="12" r="1"/><circle cx="134" cy="12" r="1"/></g>`
   );
 
-  $("#toran").innerHTML = toran();
-  $$("[data-leaf]").forEach((el) => el.insertAdjacentHTML("afterbegin", leaf(el.dataset.leaf)));
+  $("[data-door]").insertAdjacentHTML("afterbegin", door());
+  $$("[data-banana]").forEach((el) => { el.innerHTML = banana(el.dataset.banana); });
+  $$(".step-diya").forEach((el) => { el.innerHTML = diya(); });
   $$("[data-rangoli]").forEach((el) => { el.innerHTML = rangoli(el.dataset.rangoli === "mono"); });
   $$("[data-strand]").forEach((el) => { el.innerHTML = strand(+el.dataset.strand); });
   $$(".diya").forEach((el) => { el.innerHTML = diya(); });
@@ -189,9 +267,9 @@
   const stage = $("#stage");
   const main = $("#invitation");
   const veil = $("#veil");
-  const bell = $("#bell");
+  const cutBtn = $("#cut");
   const skip = $("#skip");
-  const hint = $("#hint");
+  const ribbon = $("#ribbon");
   const title = $("#title");
   const revealItems = $$(".card [data-reveal]");
   const card = $(".card");
@@ -204,31 +282,44 @@
 
   let state = "closed"; // closed → opening → done
   let doorTl = null;
-  let showered = false;
 
-  // A shower of marigold and rose petals: thrown up from (x, y), then drifting down.
-  function petalBurst(x, y, count, spreadX, rise) {
-    showered = true;
+  // Paper confetti in the invitation's colours, with a few marigold petals.
+  // Thrown up from (x, y) in a fan; with rain: true it falls from the top instead.
+  const CONFETTI = ["#C99A45", "#E2C27E", "#8E2418", "#E0901F", "#C1412B", "#FBF5EA", "#6E4A33", "#C9566B"];
+  const SHAPES = ["strip", "square", "strip", "dot", "strip", "square"];
+  function confetti(x, y, count, { rain = false, power = 1 } = {}) {
     const layer = document.createElement("div");
     layer.className = "burst";
     layer.setAttribute("aria-hidden", "true");
     document.body.append(layer);
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = (a, b) => a + Math.random() * (b - a);
     let longest = 0;
     for (let i = 0; i < count; i++) {
       const p = document.createElement("span");
-      p.className = "burst__petal";
-      p.innerHTML = petalSvg(PETAL_COLORS[i % PETAL_COLORS.length]);
+      if (i % 8 === 7) {
+        p.className = "confetti confetti--petal";
+        p.innerHTML = petalSvg(PETAL_COLORS[i % PETAL_COLORS.length]);
+      } else {
+        p.className = `confetti confetti--${SHAPES[i % SHAPES.length]}`;
+        p.style.background = CONFETTI[i % CONFETTI.length];
+      }
       layer.append(p);
-      const up = rise * (0.5 + Math.random() * 0.7);
-      const fall = window.innerHeight * (0.55 + Math.random() * 0.5);
-      const t1 = 0.5 + Math.random() * 0.3;
-      const t2 = 2 + Math.random() * 1.4;
-      gsap.set(p, { x, y, rotate: Math.random() * 360, scale: 0.6 + Math.random() * 0.7 });
-      gsap.timeline()
-        .to(p, { x: x + (Math.random() * 2 - 1) * spreadX, duration: t1 + t2, ease: "power2.out" }, 0)
-        .to(p, { y: y - up, duration: t1, ease: "power2.out" }, 0)
-        .to(p, { y: y - up + fall, duration: t2, ease: "sine.in" }, t1)
-        .to(p, { rotate: `+=${(Math.random() * 2 - 1) * 540}`, duration: t1 + t2, ease: "none" }, 0)
+
+      const x0 = rain ? r(0, W) : x;
+      const y0 = rain ? r(-H * 0.35, -20) : y;
+      const t1 = rain ? 0 : r(0.6, 0.95); // the throw
+      const t2 = r(2.4, 3.8);              // the flutter down
+      gsap.set(p, { x: x0, y: y0, rotation: r(0, 360) });
+      const tl = gsap.timeline();
+      if (!rain) {
+        const a = ((-90 + r(-68, 68)) * Math.PI) / 180;
+        const v = r(0.3, 1) * power * Math.min(H, 900) * 0.55;
+        tl.to(p, { x: x0 + Math.cos(a) * v * 1.25, y: y0 + Math.sin(a) * v, duration: t1, ease: "power3.out" }, 0);
+      }
+      tl.to(p, { y: `+=${H * r(0.75, 1.25)}`, duration: t2, ease: "power1.in" }, t1)
+        .to(p, { x: `+=${r(-70, 70)}`, duration: t2, ease: "sine.inOut" }, t1)
+        .to(p, { rotation: `+=${r(-540, 540)}`, rotationX: `+=${r(540, 1260)}`, duration: t1 + t2, ease: "none" }, 0)
         .to(p, { opacity: 0, duration: 0.6, ease: "power1.out" }, t1 + t2 - 0.6);
       longest = Math.max(longest, t1 + t2);
     }
@@ -254,7 +345,7 @@
       }, 0.95);
   }
 
-  function finishIntro({ fromVeil }) {
+  function finishIntro({ fromVeil, cut }) {
     if (state === "done") return;
     state = "done";
     if (doorTl) doorTl.kill();
@@ -267,59 +358,81 @@
     if (!animate) return;
     if (fromVeil) gsap.to(veil, { opacity: 0, duration: 1.1, ease: "power2.out" });
     revealCard();
-    if (!showered) petalBurst(window.innerWidth / 2, -30, 30, window.innerWidth * 0.6, -20);
+    // A lighter second fall of confetti over the card
+    setTimeout(() => confetti(0, 0, cut ? 40 : 70, { rain: true }), 250);
   }
 
-  function ringBell() {
+  function cutRibbon() {
     if (state !== "closed") return;
     state = "opening";
-    bell.classList.add("is-rung");
-    window.Sound.chime();
-    welcomeMusic(0.9); // swells in as the doors begin to open
+    window.Sound.snip();
+    welcomeMusic(1.1);        // music swells in as the door opens
+    cutBtn.disabled = true;
     skip.textContent = "Skip animation";
 
     if (!animate) {
-      // Still version: let the chime sound, then show the invitation.
-      setTimeout(() => finishIntro({ fromVeil: false }), 1100);
+      // Still version: the ribbon goes, then the invitation appears.
+      ribbon.classList.add("is-cut");
+      setTimeout(() => finishIntro({ fromVeil: false, cut: true }), 900);
       return;
     }
 
     const rect = $("#doorway").getBoundingClientRect();
     const sRect = stage.getBoundingClientRect();
+    const s = $("#snip").getBoundingClientRect();
     gsap.set(stage, {
-      transformOrigin: `${rect.left - sRect.left + rect.width / 2}px ${rect.top - sRect.top + rect.height * 0.58}px`,
+      transformOrigin: `${rect.left - sRect.left + rect.width / 2}px ${rect.top - sRect.top + rect.height * 0.55}px`,
     });
 
-    doorTl = gsap.timeline({ onComplete: () => finishIntro({ fromVeil: true }) });
+    // A cut half drops from its knot under gravity and swings to rest.
+    const fall = (sign) => ({
+      keyframes: [
+        { rotate: 88 * sign, duration: 0.5, ease: "power2.in" },
+        { rotate: 70 * sign, duration: 0.42, ease: "sine.out" },
+        { rotate: 82 * sign, duration: 0.5, ease: "sine.inOut" },
+        { rotate: 77 * sign, duration: 0.6, ease: "sine.inOut" },
+      ],
+    });
+
+    doorTl = gsap.timeline({ onComplete: () => finishIntro({ fromVeil: true, cut: true }) });
     doorTl
-      .to(".bell__push", { scale: 0.84, duration: 0.1, ease: "power2.out" }, 0)
-      .to(".bell__push", { scale: 1, duration: 0.4, ease: "back.out(3)" }, 0.1)
-      .to(".bell__icon", { keyframes: { rotate: [0, 16, -14, 10, -6, 0] }, duration: 0.9, ease: "sine.inOut" }, 0)
-      .to(hint, { opacity: 0, y: 6, duration: 0.35, ease: "power2.out" }, 0.1)
-      .addLabel("open", 0.9)
-      .to("#leaf-l", { rotateY: 80, duration: 2.4, ease: "power2.inOut" }, "open")
-      .to("#leaf-r", { rotateY: -80, duration: 2.4, ease: "power2.inOut" }, "open+=0.07")
-      .to(".leaf__shade", { opacity: 1, duration: 2.2, ease: "power1.inOut" }, "open")
+      .to(cutBtn, { opacity: 0, y: 8, duration: 0.3, ease: "power2.out" }, 0)
+      // The scissors open a touch, then snap shut.
+      .to("#blade-a", { rotation: 12, svgOrigin: "12 12", duration: 0.12, ease: "power2.out" }, 0)
+      .to("#blade-b", { rotation: -12, svgOrigin: "12 12", duration: 0.12, ease: "power2.out" }, 0)
+      .to("#blade-a", { rotation: -40, svgOrigin: "12 12", duration: 0.1, ease: "power3.in" }, 0.14)
+      .to("#blade-b", { rotation: 40, svgOrigin: "12 12", duration: 0.1, ease: "power3.in" }, 0.14)
+      .addLabel("cut", 0.24)
+      .to("#snip", { scale: 1.3, opacity: 0, duration: 0.45, ease: "power2.out" }, "cut")
+      // The bow, no longer held, drops away.
+      .to("#bow", { y: window.innerHeight * 0.6, rotation: 24, opacity: 0, duration: 1.1, ease: "power2.in" }, "cut+=0.05")
+      .add(() => confetti(s.left + s.width / 2, s.top + s.height / 2, 110), "cut")
+      .to("#ribbon-l", fall(1), "cut")
+      .to("#ribbon-r", fall(-1), "cut+=0.04")
+      .addLabel("open", "cut+=0.7")
+      .to("#door", { rotateY: -84, duration: 2.2, ease: "power2.inOut" }, "open")
+      .to(".door__shade", { opacity: 1, duration: 2, ease: "power1.inOut" }, "open")
       .to("#shade", { opacity: 0, duration: 1.8, ease: "power2.out" }, "open+=0.15")
       .to("#wall-glow", { opacity: 1, duration: 2, ease: "power2.out" }, "open+=0.3")
       .to("#spill", { opacity: 1, duration: 1.8, ease: "power2.out" }, "open+=0.4")
-      .add(() => petalBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.12, 36, rect.width * 1.3, 130), "open+=0.35")
-      .addLabel("enter", "open+=2.05")
+      .addLabel("enter", "open+=1.9")
       .to(stage, { scale: 3.3, duration: 1.7, ease: "power2.inOut" }, "enter")
       .to(veil, { opacity: 1, duration: 0.7, ease: "sine.inOut" }, "enter+=1.05");
   }
 
   function skipIntro() {
     if (state === "done") return;
+    const wasCut = state === "opening";
     welcomeMusic(0.2);
-    if (!animate) return finishIntro({ fromVeil: false });
+    if (!animate) return finishIntro({ fromVeil: false, cut: wasCut });
     if (doorTl) doorTl.kill();
-    gsap.to(veil, { opacity: 1, duration: 0.3, ease: "power2.out", onComplete: () => finishIntro({ fromVeil: true }) });
+    gsap.to(veil, { opacity: 1, duration: 0.3, ease: "power2.out", onComplete: () => finishIntro({ fromVeil: true, cut: wasCut }) });
   }
 
-  bell.addEventListener("click", ringBell);
-  // Guests often tap the door itself; treat that as ringing too.
-  $("#doorway").addEventListener("click", ringBell);
+  cutBtn.addEventListener("click", cutRibbon);
+  // Guests will tap the scissors, the ribbon or the door itself: all of them cut.
+  ribbon.addEventListener("click", cutRibbon);
+  $("#doorway").addEventListener("click", cutRibbon);
   skip.addEventListener("click", skipIntro);
 
   /* ================= Music ================= */
