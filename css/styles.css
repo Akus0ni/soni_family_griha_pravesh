@@ -63,6 +63,10 @@ body.is-locked { overflow: hidden; }
 }
 
 button { font: inherit; color: inherit; }
+button, .btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* ---------- Music toggle ---------- */
 .music {
@@ -92,7 +96,19 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) and (pointer: fine) {
   .music:hover { background: #fffaf1; }
 }
+/* Collapsed to an icon while reading, and on the intro of narrow phones,
+   where the full pill would run into Ganpati ji. */
 .music.is-compact { padding: 0 15px; }
+@media (max-width: 359px) {
+  .is-locked .music { padding: 0 15px; }
+  .is-locked .music .music__label {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .music.is-compact .music__label {
   position: absolute;
   width: 1px; height: 1px;
@@ -176,8 +192,15 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .intro[hidden] { display: none; }
 
 .stage {
-  /* --dw: width of the door frame; --ph: its height */
-  --dw: min(56vw, 250px, calc((100svh - 330px) * 0.5));
+  --ganpati: clamp(62px, 17vw, 76px);
+  --title: clamp(1.45rem, 6.4vw, 2.1rem);
+  /* Height the blessing above the door and the prompt below it need; it
+     grows with Ganpati ji, the title and the notch / home-bar insets. */
+  --chrome: calc(242px + var(--ganpati) + var(--title) * 1.4 + var(--safe-top) + var(--safe-bottom));
+  /* --dw: width of the door frame; --ph: its height. The scene is 2 door
+     widths tall, and the entrance, banana tree to banana tree, about 2 door
+     widths across, so 50vw - 8px keeps the outer leaves on a phone's screen. */
+  --dw: min(calc(50vw - 8px), 250px, calc((100svh - var(--chrome)) * 0.5));
   --ph: calc(var(--dw) * 1.75);
   position: absolute;
   inset: 0;
@@ -199,7 +222,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
 /* Ganpati ji, the blessing and the heading */
 .blessing {
   grid-row: 1;
-  align-self: end;
+  align-self: safe end; /* never pushed off the top of the screen */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -209,7 +232,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
 }
 .ganpati {
   display: block;
-  width: clamp(62px, 17vw, 76px);
+  width: var(--ganpati);
   margin-bottom: 8px;
   color: var(--gold-ink);
 }
@@ -224,7 +247,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   margin: 2px 0 0;
   font-family: var(--font-caps);
   font-weight: 400;
-  font-size: clamp(1.45rem, 6.4vw, 2.1rem);
+  font-size: var(--title);
   line-height: 1.15;
   letter-spacing: 0.02em;
   color: var(--brown);
@@ -236,7 +259,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   grid-row: 2;
   position: relative;
   width: calc(var(--dw) * 1.6);
-  height: calc(var(--ph) * 1.12);
+  height: calc(var(--ph) + var(--dw) * 0.25);
 }
 
 .portal {
@@ -324,12 +347,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .garland--l { left: 22%; }
 .garland--r { right: 22%; }
 .garland svg { display: block; width: 100%; height: auto; }
-.diya { position: absolute; bottom: 12%; width: 11%; }
-.diya--l { left: 18%; }
-.diya--r { right: 18%; }
-.diya svg,
 .step-diya svg { display: block; width: 100%; height: auto; overflow: visible; }
-.diya .flame,
 .step-diya .flame { transform-origin: 50% 90%; transform-box: fill-box; animation: flicker 1.8s ease-in-out infinite alternate; }
 @keyframes flicker {
   0% { transform: scale(1, 1); opacity: 0.95; }
@@ -365,7 +383,7 @@ body:not(.is-locked) .ambient { z-index: 0; }
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: calc(var(--ph) + max(9px, calc(var(--dw) * 0.05)));
+  bottom: calc(var(--ph) + var(--dw) * 0.1);
   transform: translateX(-50%);
   padding: 0.5em 1.5em 0.45em;
   border-radius: 4px;
@@ -400,19 +418,20 @@ body:not(.is-locked) .ambient { z-index: 0; }
 .nameplate::before { left: 0.6em; }
 .nameplate::after { right: 0.6em; }
 
-/* Banana trees either side of the door, standing in front of the frame.
-   The inner leaves overlap only the frame's outer moulding; the outer
-   leaves may run off the screen edge. */
+/* Banana trees either side of the entrance, each just outside its diya:
+   tree, diya, door, diya, tree. They stand about 70% of the door's height
+   so the doorway stays the focal point; the box keeps the tree's 140:435
+   aspect ratio. The inner leaves arch over the diya. */
 .banana {
   position: absolute;
   bottom: 0;
-  width: calc(var(--dw) * 0.62);
-  height: calc(var(--ph) * 1.1);
+  width: calc(var(--ph) * 0.225);
+  height: calc(var(--ph) * 0.7);
   z-index: 2;
   pointer-events: none;
 }
-.banana--l { left: calc(var(--dw) * -0.241); }
-.banana--r { right: calc(var(--dw) * -0.241); }
+.banana--l { left: calc(var(--dw) * -0.185); }
+.banana--r { right: calc(var(--dw) * -0.185); }
 .banana svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 .step-diya {
@@ -988,7 +1007,7 @@ body.is-locked .steps { visibility: hidden; }
 /* Phones held sideways: blessing left, door centre, prompt right */
 @media (max-height: 520px) and (orientation: landscape) {
   .stage {
-    --dw: calc((100svh - 52px) / 1.96);
+    --dw: calc((100svh - 52px) / 2); /* scene height: 1.75 + 0.25 door widths */
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto 24px;
     column-gap: 16px;
@@ -996,6 +1015,7 @@ body.is-locked .steps { visibility: hidden; }
   .blessing { grid-column: 1; grid-row: 1 / 3; align-self: center; padding: 16px; }
   .ganpati { width: 52px; }
   .btn--cut { padding: 0 16px; font-size: 0.78rem; letter-spacing: 0.08em; }
+  .btn-ghost { padding: 0 8px; letter-spacing: 0.08em; white-space: nowrap; }
   .blessing__title { font-size: 1.4rem; }
   .scene { grid-column: 2; grid-row: 2; }
   .ribbon { left: -12%; right: -12%; }
@@ -1015,7 +1035,6 @@ body.is-locked .steps { visibility: hidden; }
   .snip::after,
   .shine::before,
   .card__mandala svg,
-  .diya .flame,
   .step-diya .flame,
   .music[aria-pressed="true"] .music__icon i { animation: none; }
   .music[aria-pressed="true"] .music__icon i { transform: scaleY(0.75); }

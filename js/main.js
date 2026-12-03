@@ -284,7 +284,6 @@
   $$(".step-diya").forEach((el) => { el.innerHTML = diya(); });
   $$("[data-rangoli]").forEach((el) => { el.innerHTML = rangoli(el.dataset.rangoli === "mono"); });
   $$("[data-strand]").forEach((el) => { el.innerHTML = strand(+el.dataset.strand); });
-  $$(".diya").forEach((el) => { el.innerHTML = diya(); });
   $$(".ornament").forEach((el) => { el.innerHTML = ornament; });
 
   const PETAL_COLORS = ["#E0901F", "#F2B23A", "#C9566B", "#E0901F", "#D9A441"];
